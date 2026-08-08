@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { Bell, Pin, Download, Calendar, User } from 'lucide-react';
+import { Bell, Pin, Download, User, ChevronRight } from 'lucide-react';
 
 export default function AnnouncementsPage() {
   const { announcements } = useAuth();
@@ -35,8 +36,10 @@ export default function AnnouncementsPage() {
               </div>
             )}
 
-            <h3 className="text-xs font-bold text-gray-900">{item.title}</h3>
-            <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-line">{item.content}</p>
+            <Link href={`/announcements/${item.id}`} className="block group">
+              <h3 className="text-xs font-bold text-gray-900 group-hover:text-amber-800 transition-colors">{item.title}</h3>
+              <p className="text-xs text-gray-700 leading-relaxed whitespace-pre-line line-clamp-3 mt-1">{item.content}</p>
+            </Link>
 
             {item.attachment_name && (
               <div className="pt-2">
@@ -53,7 +56,9 @@ export default function AnnouncementsPage() {
               <span className="flex items-center gap-1 font-semibold text-gray-700">
                 <User className="w-3 h-3 text-gray-400" /> {item.author_name} ({item.author_role})
               </span>
-              <span>{item.published_at}</span>
+              <Link href={`/announcements/${item.id}`} className="inline-flex items-center gap-0.5 font-bold text-amber-800 hover:underline">
+                Read More <ChevronRight className="w-3 h-3" />
+              </Link>
             </div>
           </div>
         ))}

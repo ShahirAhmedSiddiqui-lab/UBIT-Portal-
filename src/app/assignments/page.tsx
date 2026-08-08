@@ -1,8 +1,9 @@
 'use client';
 
 import React from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { FileCheck, Calendar, Download, AlertCircle } from 'lucide-react';
+import { FileCheck, Download, AlertCircle, ChevronRight } from 'lucide-react';
 
 export default function AssignmentsPage() {
   const { assignments } = useAuth();
@@ -25,13 +26,13 @@ export default function AssignmentsPage() {
         {assignments.map((item) => (
           <div key={item.id} className="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-xs space-y-3">
             <div className="flex items-start justify-between">
-              <div>
+              <Link href={`/assignments/${item.id}`} className="flex-1 min-w-0 group">
                 <span className="text-[10px] font-extrabold uppercase bg-purple-100 text-purple-900 px-2 py-0.5 rounded-md">
                   {item.course_code}
                 </span>
-                <h3 className="text-xs font-bold text-gray-900 mt-1">{item.title}</h3>
-                <p className="text-[11px] text-gray-600 mt-1">{item.description}</p>
-              </div>
+                <h3 className="text-xs font-bold text-gray-900 mt-1 group-hover:text-purple-700 transition-colors">{item.title}</h3>
+                <p className="text-[11px] text-gray-600 mt-1 line-clamp-2">{item.description}</p>
+              </Link>
             </div>
 
             <div className="pt-3 border-t border-gray-100 flex flex-wrap items-center justify-between gap-2">
@@ -40,14 +41,22 @@ export default function AssignmentsPage() {
                 Due: {item.deadline}
               </div>
 
-              {item.attachment_name && (
-                <button
-                  onClick={() => alert(`Simulating download of assignment document: ${item.attachment_name}`)}
-                  className="inline-flex items-center gap-1 text-xs font-bold text-gray-800 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl border border-gray-200 transition-colors"
+              <div className="flex items-center gap-2">
+                <Link
+                  href={`/assignments/${item.id}`}
+                  className="inline-flex items-center gap-1 text-xs font-bold text-purple-700 bg-purple-50 hover:bg-purple-100 px-3 py-1.5 rounded-xl border border-purple-200/60 transition-colors"
                 >
-                  <Download className="w-3.5 h-3.5" /> {item.attachment_name}
-                </button>
-              )}
+                  <ChevronRight className="w-3.5 h-3.5" /> Details
+                </Link>
+                {item.attachment_name && (
+                  <button
+                    onClick={() => alert(`Simulating download of assignment document: ${item.attachment_name}`)}
+                    className="inline-flex items-center gap-1 text-xs font-bold text-gray-800 bg-gray-100 hover:bg-gray-200 px-3 py-1.5 rounded-xl border border-gray-200 transition-colors"
+                  >
+                    <Download className="w-3.5 h-3.5" /> {item.attachment_name}
+                  </button>
+                )}
+              </div>
             </div>
           </div>
         ))}

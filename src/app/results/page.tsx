@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { Award, Search, CheckCircle2, FileSpreadsheet } from 'lucide-react';
+import { Award, Search, FileSpreadsheet } from 'lucide-react';
 
 export default function ResultsPage() {
   const { results, currentUser } = useAuth();

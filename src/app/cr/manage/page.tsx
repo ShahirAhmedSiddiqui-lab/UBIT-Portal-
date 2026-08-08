@@ -1,179 +1,150 @@
 'use client';
 
-import React, { useState } from 'react';
+import React from 'react';
+import Link from 'next/link';
 import { useAuth } from '@/lib/auth-context';
-import { ShieldCheck, Bell, Calendar, PlusCircle, CheckCircle2, Pin } from 'lucide-react';
+import { RequireRole } from '@/components/role-guard';
+import {
+  ShieldCheck,
+  GraduationCap,
+  UserCheck,
+  FileText,
+  FileCheck,
+  Award,
+  Bell,
+  Calendar,
+  Activity,
+  ChevronRight,
+  Users
+} from 'lucide-react';
 
 export default function CRManagePage() {
-  const { addAnnouncement, updateScheduleItem, schedule } = useAuth();
-  const [activeTab, setActiveTab] = useState<'notice' | 'schedule'>('notice');
-  const [statusMsg, setStatusMsg] = useState('');
+  const { users, materials, assignments, announcements, schedule, results, activityLogs } = useAuth();
 
-  // Notice Form State
-  const [title, setTitle] = useState('');
-  const [content, setContent] = useState('');
-  const [isPinned, setIsPinned] = useState(false);
+  const studentCount = users.filter(u => u.role === 'student').length;
+  const teacherCount = users.filter(u => u.role === 'teacher').length;
 
-  // Schedule Edit State
-  const [editingId, setEditingId] = useState<string | null>(null);
-  const [newRoom, setNewRoom] = useState('');
-  const [newTime, setNewTime] = useState('');
-
-  const handleNoticeSubmit = (e: React.FormEvent) => {
-    e.preventDefault();
-    addAnnouncement({
-      title,
-      content,
-      author_name: 'Shaheer Ahmed (CR)',
-      author_role: 'CR',
-      is_pinned: isPinned,
-      is_published: true
-    });
-    setTitle('');
-    setContent('');
-    setIsPinned(false);
-    setStatusMsg('Official CR notice published to class!');
-    setTimeout(() => setStatusMsg(''), 3000);
-  };
-
-  const handleScheduleSave = (id: string) => {
-    updateScheduleItem(id, { room: newRoom || undefined, start_time: newTime || undefined });
-    setEditingId(null);
-    setStatusMsg('Class timetable updated!');
-    setTimeout(() => setStatusMsg(''), 3000);
-  };
+  const sections = [
+    {
+      href: '/cr/students',
+      title: 'Manage Students',
+      desc: `${studentCount} class members — edit records, activate/deactivate`,
+      icon: GraduationCap,
+      color: 'bg-blue-50 text-blue-600'
+    },
+    {
+      href: '/cr/teachers',
+      title: 'Manage Teachers',
+      desc: `${teacherCount} faculty profiles · assign courses`,
+      icon: UserCheck,
+      color: 'bg-emerald-50 text-emerald-600'
+    },
+    {
+      href: '/cr/materials',
+      title: 'Manage Materials',
+      desc: `${materials.length} materials · edit, publish, delete`,
+      icon: FileText,
+      color: 'bg-amber-50 text-amber-600'
+    },
+    {
+      href: '/cr/assignments',
+      title: 'Manage Assignments',
+      desc: `${assignments.length} assignments · drafts & published`,
+      icon: FileCheck,
+      color: 'bg-purple-50 text-purple-600'
+    },
+    {
+      href: '/cr/results',
+      title: 'Manage Results',
+      desc: `${results.length} result records · verify & publish`,
+      icon: Award,
+      color: 'bg-emerald-50 text-emerald-600'
+    },
+    {
+      href: '/cr/announcements',
+      title: 'Manage Announcements',
+      desc: `${announcements.length} notices · publish, pin, archive`,
+      icon: Bell,
+      color: 'bg-amber-50 text-amber-600'
+    },
+    {
+      href: '/cr/schedule',
+      title: 'Manage Schedule',
+      desc: `${schedule.length} timetable entries · add or edit`,
+      icon: Calendar,
+      color: 'bg-blue-50 text-blue-600'
+    },
+    {
+      href: '/cr/activity',
+      title: 'Activity Logs',
+      desc: `${activityLogs.length} recorded events`,
+      icon: Activity,
+      color: 'bg-slate-50 text-slate-600'
+    }
+  ];
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* Header */}
-      <div className="bg-white p-4 border border-gray-200/80 rounded-2xl shadow-xs">
-        <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
-          <ShieldCheck className="w-5 h-5 text-[hsl(348,83%,28%)]" />
-          Class Representative Management Panel
-        </h2>
-        <p className="text-xs text-gray-500 mt-0.5">
-          Control portal announcements, update class schedules, and review portal logs
-        </p>
-      </div>
-
-      {statusMsg && (
-        <div className="p-4 bg-emerald-50 text-emerald-900 border border-emerald-300 rounded-xl text-xs font-bold flex items-center gap-2">
-          <CheckCircle2 className="w-4 h-4 text-emerald-600" /> {statusMsg}
+    <RequireRole roles={['cr']}>
+      <div className="space-y-5 animate-fade-in">
+        {/* Header */}
+        <div className="bg-white p-4 border border-gray-200/80 rounded-2xl shadow-xs">
+          <h2 className="text-base font-extrabold text-gray-900 flex items-center gap-2">
+            <ShieldCheck className="w-5 h-5 text-[hsl(348,83%,28%)]" />
+            CR Management Hub
+          </h2>
+          <p className="text-xs text-gray-500 mt-0.5">
+            Class: BS CS 6th · {studentCount} Students · {teacherCount} Teachers
+          </p>
         </div>
-      )}
 
-      {/* Selector Tabs */}
-      <div className="bg-gray-100 p-1 rounded-xl flex items-center border border-gray-200 text-xs font-bold">
-        <button
-          onClick={() => setActiveTab('notice')}
-          className={`flex-1 py-2 text-center rounded-lg transition-all ${
-            activeTab === 'notice' ? 'bg-gray-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
-          }`}
-        >
-          <Bell className="w-3.5 h-3.5 inline mr-1" /> Post Official Notice
-        </button>
-        <button
-          onClick={() => setActiveTab('schedule')}
-          className={`flex-1 py-2 text-center rounded-lg transition-all ${
-            activeTab === 'schedule' ? 'bg-gray-900 text-white shadow-xs' : 'text-gray-600 hover:text-gray-900'
-          }`}
-        >
-          <Calendar className="w-3.5 h-3.5 inline mr-1" /> Update Schedule
-        </button>
-      </div>
-
-      {/* Notice Form */}
-      {activeTab === 'notice' && (
-        <form onSubmit={handleNoticeSubmit} className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-xs space-y-4 text-xs">
-          <h3 className="font-bold text-sm text-gray-900">Publish Class Notice</h3>
-          <div>
-            <label className="block text-gray-700 font-bold mb-1">Notice Title</label>
-            <input
-              type="text"
-              required
-              placeholder="e.g., Midterm Date Sheet Update"
-              value={title}
-              onChange={(e) => setTitle(e.target.value)}
-              className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl outline-hidden"
-            />
-          </div>
-          <div>
-            <label className="block text-gray-700 font-bold mb-1">Announcement Body</label>
-            <textarea
-              required
-              rows={4}
-              placeholder="Details regarding class venue, timing changes, or datesheet..."
-              value={content}
-              onChange={(e) => setContent(e.target.value)}
-              className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl outline-hidden"
-            />
-          </div>
-          <div className="flex items-center gap-2">
-            <input
-              type="checkbox"
-              id="pin"
-              checked={isPinned}
-              onChange={(e) => setIsPinned(e.target.checked)}
-              className="rounded-md text-[hsl(348,83%,28%)] focus:ring-[hsl(348,83%,28%)]"
-            />
-            <label htmlFor="pin" className="font-bold text-gray-800 flex items-center gap-1">
-              <Pin className="w-3.5 h-3.5 text-amber-600" /> Pin Notice to Top of Dashboard
-            </label>
-          </div>
-          <button
-            type="submit"
-            className="w-full bg-gray-900 text-white font-bold py-2.5 rounded-xl hover:bg-black"
-          >
-            Post Notice to Class
-          </button>
-        </form>
-      )}
-
-      {/* Schedule Edit Panel */}
-      {activeTab === 'schedule' && (
-        <div className="bg-white border border-gray-200/80 rounded-2xl p-5 shadow-xs space-y-3">
-          <h3 className="font-bold text-sm text-gray-900">Edit Today&apos;s Class Rooms & Timings</h3>
-          <div className="space-y-3">
-            {schedule.map(item => (
-              <div key={item.id} className="p-3 border border-gray-200/80 rounded-xl bg-gray-50 flex items-center justify-between gap-3 text-xs">
-                <div>
-                  <span className="font-bold text-gray-900">{item.course_code}: {item.course_name}</span>
-                  <div className="text-[11px] text-gray-500 font-mono mt-0.5">{item.day_name} • {item.start_time} • {item.room}</div>
+        <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+          {sections.map(section => {
+            const Icon = section.icon;
+            return (
+              <Link
+                key={section.href}
+                href={section.href}
+                className="bg-white border border-gray-200/80 rounded-2xl p-4 shadow-xs flex items-center gap-3 hover:border-gray-300 transition-all group"
+              >
+                <div className={`w-11 h-11 rounded-xl ${section.color} flex items-center justify-center shrink-0`}>
+                  <Icon className="w-5 h-5" />
                 </div>
+                <div className="flex-1 min-w-0">
+                  <h3 className="text-xs font-bold text-gray-900 group-hover:text-[hsl(348,83%,28%)] transition-colors">
+                    {section.title}
+                  </h3>
+                  <p className="text-[11px] text-gray-500 mt-0.5">{section.desc}</p>
+                </div>
+                <ChevronRight className="w-4 h-4 text-gray-300 shrink-0 group-hover:text-[hsl(348,83%,28%)] transition-colors" />
+              </Link>
+            );
+          })}
+        </div>
 
-                {editingId === item.id ? (
-                  <div className="flex items-center gap-2">
-                    <input
-                      type="text"
-                      placeholder="New Room"
-                      value={newRoom}
-                      onChange={(e) => setNewRoom(e.target.value)}
-                      className="w-24 p-1.5 bg-white border border-gray-300 rounded-lg text-xs"
-                    />
-                    <button
-                      onClick={() => handleScheduleSave(item.id)}
-                      className="px-3 py-1.5 bg-emerald-600 text-white rounded-lg font-bold"
-                    >
-                      Save
-                    </button>
-                  </div>
-                ) : (
-                  <button
-                    onClick={() => {
-                      setEditingId(item.id);
-                      setNewRoom(item.room);
-                      setNewTime(item.start_time);
-                    }}
-                    className="px-3 py-1.5 bg-gray-200 text-gray-800 rounded-lg font-bold hover:bg-gray-300"
-                  >
-                    Edit
-                  </button>
-                )}
-              </div>
-            ))}
+        {/* Quick Stats */}
+        <div className="grid grid-cols-2 sm:grid-cols-4 gap-3">
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-4 text-center shadow-xs">
+            <Users className="w-5 h-5 text-blue-600 mx-auto" />
+            <div className="text-lg font-black text-gray-900 mt-1">{studentCount}</div>
+            <div className="text-[10px] text-gray-500 font-semibold uppercase">Students</div>
+          </div>
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-4 text-center shadow-xs">
+            <UserCheck className="w-5 h-5 text-emerald-600 mx-auto" />
+            <div className="text-lg font-black text-gray-900 mt-1">{teacherCount}</div>
+            <div className="text-[10px] text-gray-500 font-semibold uppercase">Teachers</div>
+          </div>
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-4 text-center shadow-xs">
+            <FileText className="w-5 h-5 text-amber-600 mx-auto" />
+            <div className="text-lg font-black text-gray-900 mt-1">{materials.length}</div>
+            <div className="text-[10px] text-gray-500 font-semibold uppercase">Materials</div>
+          </div>
+          <div className="bg-white border border-gray-200/80 rounded-2xl p-4 text-center shadow-xs">
+            <Bell className="w-5 h-5 text-amber-600 mx-auto" />
+            <div className="text-lg font-black text-gray-900 mt-1">{announcements.length}</div>
+            <div className="text-[10px] text-gray-500 font-semibold uppercase">Notices</div>
           </div>
         </div>
-      )}
-    </div>
+      </div>
+    </RequireRole>
   );
 }
