@@ -7,7 +7,9 @@ import { UserRole } from '@/lib/mock-data';
 import { ShieldCheck, UserCheck, GraduationCap, Bell } from 'lucide-react';
 
 export function Header({ title }: { title?: string }) {
-  const { currentUser, setRole } = useAuth();
+  const { currentUser, users, setRole, setUserById } = useAuth();
+
+  const demoUsersOfRole = users.filter(u => u.role === currentUser.role);
 
   return (
     <header className="relative z-40 glass-header px-4 py-3 shadow-xs">
@@ -86,6 +88,23 @@ export function Header({ title }: { title?: string }) {
             <option value="teacher">👨‍🏫 Teacher View</option>
             <option value="cr">⚡ CR View</option>
           </select>
+
+          {/* Demo account picker: switch between users of the current role */}
+          {demoUsersOfRole.length > 1 && (
+            <select
+              value={currentUser.id}
+              onChange={(e) => setUserById(e.target.value)}
+              aria-label="Switch demo account"
+              title="Switch demo account"
+              className="hidden sm:block text-xs bg-gray-100 border border-gray-300 text-gray-800 font-semibold px-2 py-1.5 rounded-lg focus:ring-1 focus:ring-[hsl(348,83%,28%)] outline-hidden max-w-[140px]"
+            >
+              {demoUsersOfRole.map(user => (
+                <option key={user.id} value={user.id}>
+                  {user.full_name.replace(/\s*\(CR\)\s*$/i, '')}
+                </option>
+              ))}
+            </select>
+          )}
 
           <button className="relative p-2 text-gray-600 hover:text-gray-900 rounded-full hover:bg-gray-100 transition-colors">
             <Bell className="w-5 h-5" />

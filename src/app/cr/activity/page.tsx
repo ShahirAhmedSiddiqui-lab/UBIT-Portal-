@@ -2,7 +2,7 @@
 
 import React from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { Activity, Clock, ShieldAlert } from 'lucide-react';
+import { Activity, Clock } from 'lucide-react';
 
 export default function ActivityLogsPage() {
   const { activityLogs } = useAuth();

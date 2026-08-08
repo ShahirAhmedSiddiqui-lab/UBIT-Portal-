@@ -5,25 +5,42 @@ import Image from 'next/image';
 import { useRouter } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
 import { UserRole } from '@/lib/mock-data';
-import { Lock, Mail, ShieldAlert, ArrowRight } from 'lucide-react';
+import { Lock, Mail, ShieldAlert, ArrowRight, AlertCircle } from 'lucide-react';
+
+const DEMO_ACCOUNTS: Record<UserRole, { email: string; label: string }> = {
+  student: { email: 'student@ubit.uok.edu.pk', label: 'Hamza Malik — B21110006045' },
+  teacher: { email: 'nadeem@ubit.uok.edu.pk', label: 'Dr. Nadeem Mahmood' },
+  cr: { email: 'cr1@ubit.uok.edu.pk', label: 'Shaheer Ahmed (CR)' }
+};
+
+const DEMO_PASSWORD = 'demo1234';
 
 export default function LoginPage() {
   const router = useRouter();
-  const { setRole } = useAuth();
+  const { signIn } = useAuth();
   const [selectedRole, setSelectedRole] = useState<UserRole>('student');
-  const [email, setEmail] = useState('student@ubit.uok.edu.pk');
-  const [password, setPassword] = useState('••••••••••••');
+  const [email, setEmail] = useState(DEMO_ACCOUNTS.student.email);
+  const [password, setPassword] = useState('');
+  const [error, setError] = useState('');
 
   const handleRoleSelect = (role: UserRole) => {
     setSelectedRole(role);
-    if (role === 'student') setEmail('student@ubit.uok.edu.pk');
-    else if (role === 'teacher') setEmail('nadeem@ubit.uok.edu.pk');
-    else if (role === 'cr') setEmail('cr1@ubit.uok.edu.pk');
+    setEmail(DEMO_ACCOUNTS[role].email);
+    setPassword(DEMO_PASSWORD);
+    setError('');
   };
 
   const handleLogin = (e: React.FormEvent) => {
     e.preventDefault();
-    setRole(selectedRole);
+    if (!email.trim() || !password.trim()) {
+      setError('Please enter both your ID/email and password.');
+      return;
+    }
+    const result = signIn(email, password);
+    if (!result.ok) {
+      setError(result.error ?? 'Login failed.');
+      return;
+    }
     router.push('/');
   };
 
@@ -51,39 +68,26 @@ export default function LoginPage() {
 
         {/* Role Quick Selector */}
         <div className="bg-gray-100 p-1 rounded-xl flex items-center border border-gray-200 text-xs font-semibold">
-          <button
-            type="button"
-            onClick={() => handleRoleSelect('student')}
-            className={`flex-1 py-2 text-center rounded-lg transition-all ${
-              selectedRole === 'student'
-                ? 'bg-[hsl(348,83%,28%)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            🎓 Student
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRoleSelect('teacher')}
-            className={`flex-1 py-2 text-center rounded-lg transition-all ${
-              selectedRole === 'teacher'
-                ? 'bg-[hsl(348,83%,28%)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            👨‍🏫 Teacher
-          </button>
-          <button
-            type="button"
-            onClick={() => handleRoleSelect('cr')}
-            className={`flex-1 py-2 text-center rounded-lg transition-all ${
-              selectedRole === 'cr'
-                ? 'bg-[hsl(348,83%,28%)] text-white shadow-xs'
-                : 'text-gray-600 hover:text-gray-900'
-            }`}
-          >
-            ⚡ CR
-          </button>
+          {(Object.keys(DEMO_ACCOUNTS) as UserRole[]).map(role => (
+            <button
+              key={role}
+              type="button"
+              onClick={() => handleRoleSelect(role)}
+              className={`flex-1 py-2 text-center rounded-lg transition-all ${
+                selectedRole === role
+                  ? 'bg-[hsl(348,83%,28%)] text-white shadow-xs'
+                  : 'text-gray-600 hover:text-gray-900'
+              }`}
+            >
+              {role === 'student' ? '🎓 Student' : role === 'teacher' ? '👨‍🏫 Teacher' : '⚡ CR'}
+            </button>
+          ))}
+        </div>
+
+        {/* Demo Credential Hint */}
+        <div className="p-3 bg-white border border-gray-200 rounded-xl text-[11px] text-gray-600">
+          Demo account: <strong>{DEMO_ACCOUNTS[selectedRole].label}</strong>
+          <span className="block mt-0.5 text-gray-400">Password: <code className="font-mono">{DEMO_PASSWORD}</code> — or any 4+ character password.</span>
         </div>
 
         {/* Login Card Form */}
@@ -115,10 +119,18 @@ export default function LoginPage() {
                 value={password}
                 onChange={(e) => setPassword(e.target.value)}
                 required
+                placeholder="Enter your password"
                 className="w-full text-xs pl-9 pr-3 py-2.5 bg-gray-50 border border-gray-300 rounded-xl focus:ring-2 focus:ring-[hsl(348,83%,28%)] focus:border-transparent outline-hidden font-medium text-gray-900"
               />
             </div>
           </div>
+
+          {error && (
+            <div className="p-3 bg-rose-50 border border-rose-200 rounded-xl text-[11px] text-rose-800 font-semibold flex items-start gap-2">
+              <AlertCircle className="w-4 h-4 text-rose-500 shrink-0 mt-0.5" />
+              {error}
+            </div>
+          )}
 
           <button
             type="submit"

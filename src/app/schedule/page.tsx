@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { Calendar, Clock, MapPin, User, ChevronRight } from 'lucide-react';
+import { Calendar, MapPin, User } from 'lucide-react';
 
 const DAYS = [
   { id: 1, name: 'Monday' },

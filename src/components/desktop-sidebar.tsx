@@ -17,12 +17,13 @@ import {
   Sliders,
   Award,
   Activity,
-  LogOut
+  LogOut,
+  Upload
 } from 'lucide-react';
 
 export function DesktopSidebar() {
   const pathname = usePathname();
-  const { currentUser } = useAuth();
+  const { currentUser, logout } = useAuth();
   const role = currentUser.role;
 
   const links = [
@@ -34,6 +35,9 @@ export function DesktopSidebar() {
     { href: '/announcements', label: 'Notices', icon: Bell, roles: ['student', 'teacher', 'cr'] },
     { href: '/teachers', label: 'Teachers', icon: UserCheck, roles: ['student', 'teacher', 'cr'] },
     { href: '/students', label: 'Class Roster', icon: Users, roles: ['student', 'teacher', 'cr'] },
+    { href: '/teacher/materials', label: 'Upload Materials', icon: Upload, roles: ['teacher'] },
+    { href: '/teacher/assignments', label: 'My Assignments', icon: FileCheck, roles: ['teacher'] },
+    { href: '/teacher/results', label: 'My Results', icon: Award, roles: ['teacher'] },
     { href: '/teacher/manage', label: 'Teacher Portal', icon: Sliders, roles: ['teacher', 'cr'] },
     { href: '/cr/manage', label: 'CR Management', icon: Sliders, roles: ['cr'] },
     { href: '/cr/activity', label: 'Activity Logs', icon: Activity, roles: ['cr'] },
@@ -103,6 +107,7 @@ export function DesktopSidebar() {
       <div className="p-4 border-t border-gray-100">
         <Link
           href="/login"
+          onClick={() => logout()}
           className="flex items-center gap-2 text-xs font-semibold text-rose-700 hover:bg-rose-50 p-2.5 rounded-xl transition-colors w-full"
         >
           <LogOut className="w-4 h-4" />

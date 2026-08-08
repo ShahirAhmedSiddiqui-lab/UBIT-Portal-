@@ -20,7 +20,7 @@ import {
 } from 'lucide-react';
 
 export default function DashboardPage() {
-  const { currentUser, announcements, schedule, assignments, materials, results } = useAuth();
+  const { currentUser, announcements, schedule, assignments, materials } = useAuth();
   const role = currentUser.role;
 
   // Filter today's classes (Monday default for demo)
