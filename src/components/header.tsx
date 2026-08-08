@@ -10,7 +10,7 @@ export function Header({ title }: { title?: string }) {
   const { currentUser, setRole } = useAuth();
 
   return (
-    <header className="sticky top-0 z-40 glass-header px-4 py-3 shadow-xs">
+    <header className="relative z-40 glass-header px-4 py-3 shadow-xs">
       <div className="max-w-4xl mx-auto flex items-center justify-between gap-3">
         {/* Brand Crest & Title */}
         <div className="flex items-center gap-3">

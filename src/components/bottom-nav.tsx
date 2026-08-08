@@ -1,6 +1,6 @@
 'use client';
 
-import React from 'react';
+import React, { useEffect, useState } from 'react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { useAuth } from '@/lib/auth-context';
@@ -16,6 +16,19 @@ export function BottomNav() {
   const pathname = usePathname();
   const { currentUser } = useAuth();
   const role = currentUser.role;
+  const [visible, setVisible] = useState(true);
+  const [lastScrollY, setLastScrollY] = useState(0);
+
+  useEffect(() => {
+    const handleScroll = () => {
+      const currentScrollY = window.scrollY;
+      setVisible(currentScrollY < lastScrollY || currentScrollY < 50);
+      setLastScrollY(currentScrollY);
+    };
+
+    window.addEventListener('scroll', handleScroll);
+    return () => window.removeEventListener('scroll', handleScroll);
+  }, [lastScrollY]);
 
   // Role-specific primary mobile navigation options per TRD/PRD
   const navItems = role === 'student'
@@ -41,7 +54,7 @@ export function BottomNav() {
       ];
 
   return (
-    <nav className="fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-gray-200/80 pb-safe md:hidden">
+    <nav className={`fixed bottom-0 left-0 right-0 z-50 glass-nav border-t border-gray-200/80 pb-safe md:hidden transition-transform duration-300 ${visible ? 'translate-y-0' : 'translate-y-full'}`}>
       <div className="flex items-center justify-around h-14 max-w-md mx-auto px-2">
         {navItems.map((item) => {
           const Icon = item.icon;
