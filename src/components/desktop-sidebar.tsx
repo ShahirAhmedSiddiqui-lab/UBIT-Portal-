@@ -26,7 +26,7 @@ export function DesktopSidebar() {
   const role = currentUser.role;
 
   const links = [
-    { href: '/dashboard', label: 'Dashboard', icon: Home, roles: ['student', 'teacher', 'cr'] },
+    { href: '/', label: 'Dashboard', icon: Home, roles: ['student', 'teacher', 'cr'] },
     { href: '/schedule', label: 'Schedule', icon: Calendar, roles: ['student', 'teacher', 'cr'] },
     { href: '/results', label: 'Results', icon: Award, roles: ['student', 'teacher', 'cr'] },
     { href: '/materials', label: 'Materials', icon: BookOpen, roles: ['student', 'teacher', 'cr'] },
@@ -78,7 +78,9 @@ export function DesktopSidebar() {
       <nav className="flex-1 px-3 py-2 space-y-1">
         {links.map((link) => {
           const Icon = link.icon;
-          const isActive = pathname === link.href || (link.href !== '/dashboard' && pathname.startsWith(link.href));
+          const isActive = link.href === '/'
+            ? pathname === '/' || pathname === '/dashboard'
+            : pathname === link.href || pathname.startsWith(link.href);
 
           return (
             <Link

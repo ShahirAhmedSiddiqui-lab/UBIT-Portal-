@@ -16,7 +16,6 @@ import {
   ShieldCheck,
   Upload,
   PlusCircle,
-  TrendingUp,
   FileText
 } from 'lucide-react';
 

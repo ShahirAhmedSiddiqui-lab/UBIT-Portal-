@@ -2,7 +2,7 @@
 
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
-import { User, Shield, Mail, Key, LogOut, CheckCircle2 } from 'lucide-react';
+import { Key, CheckCircle2 } from 'lucide-react';
 
 export default function ProfilePage() {
   const { currentUser } = useAuth();

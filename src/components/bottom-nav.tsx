@@ -9,8 +9,7 @@ import {
   BookOpen,
   Bell,
   User,
-  Sliders,
-  CalendarCheck
+  Sliders
 } from 'lucide-react';
 
 export function BottomNav() {
@@ -21,21 +20,21 @@ export function BottomNav() {
   // Role-specific primary mobile navigation options per TRD/PRD
   const navItems = role === 'student'
     ? [
-        { href: '/dashboard', label: 'Home', icon: Home },
+        { href: '/', label: 'Home', icon: Home },
         { href: '/materials', label: 'Classes', icon: BookOpen },
         { href: '/announcements', label: 'Notices', icon: Bell },
         { href: '/profile', label: 'Profile', icon: User },
       ]
     : role === 'teacher'
     ? [
-        { href: '/dashboard', label: 'Home', icon: Home },
+        { href: '/', label: 'Home', icon: Home },
         { href: '/materials', label: 'Materials', icon: BookOpen },
         { href: '/teacher/manage', label: 'Manage', icon: Sliders },
         { href: '/profile', label: 'Profile', icon: User },
       ]
     : [
         // CR navigation
-        { href: '/dashboard', label: 'Dashboard', icon: Home },
+        { href: '/', label: 'Dashboard', icon: Home },
         { href: '/cr/manage', label: 'Manage', icon: Sliders },
         { href: '/announcements', label: 'Notices', icon: Bell },
         { href: '/profile', label: 'Profile', icon: User },
@@ -46,7 +45,9 @@ export function BottomNav() {
       <div className="flex items-center justify-around h-14 max-w-md mx-auto px-2">
         {navItems.map((item) => {
           const Icon = item.icon;
-          const isActive = pathname === item.href || (item.href !== '/dashboard' && pathname.startsWith(item.href));
+          const isActive = item.href === '/'
+            ? pathname === '/' || pathname === '/dashboard'
+            : pathname === item.href || pathname.startsWith(item.href);
 
           return (
             <Link

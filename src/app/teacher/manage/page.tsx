@@ -6,7 +6,7 @@ import { Upload, PlusCircle, Award, CheckCircle2, Sliders } from 'lucide-react';
 import { MOCK_COURSES } from '@/lib/mock-data';
 
 export default function TeacherManagePage() {
-  const { addMaterial, addAssignment, addResult, currentUser } = useAuth();
+  const { addMaterial, addAssignment, addResult, currentUser, users } = useAuth();
   const [activeTab, setActiveTab] = useState<'material' | 'assignment' | 'result'>('material');
   const [statusMsg, setStatusMsg] = useState('');
 
@@ -20,7 +20,8 @@ export default function TeacherManagePage() {
   const [asDeadline, setAsDeadline] = useState('');
   const [asCourse, setAsCourse] = useState('c1');
 
-  const [resStudent, setResStudent] = useState('Hamza Malik');
+  const studentUsers = users.filter((u) => u.role === 'student');
+  const [resStudent, setResStudent] = useState(studentUsers[0]?.full_name || 'Hamza Malik');
   const [resAssessment, setResAssessment] = useState('Quiz 2');
   const [resMarks, setResMarks] = useState('9');
   const [resMax, setResMax] = useState('10');
@@ -76,10 +77,11 @@ export default function TeacherManagePage() {
     const mx = parseFloat(resMax);
     const grade = (m / mx) >= 0.85 ? 'A+' : (m / mx) >= 0.75 ? 'A' : 'B';
 
+    const selectedStudent = studentUsers.find((student) => student.full_name === resStudent);
     addResult({
-      student_id: 's1',
+      student_id: selectedStudent?.id ?? 's1',
       student_name: resStudent,
-      student_number: 'B21110006045',
+      student_number: selectedStudent?.student_number ?? 'B21110006045',
       course_id: courseObj.id,
       course_code: courseObj.code,
       course_name: courseObj.name,
@@ -262,13 +264,17 @@ export default function TeacherManagePage() {
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-1">Student Name</label>
-              <input
-                type="text"
-                required
+              <select
                 value={resStudent}
                 onChange={(e) => setResStudent(e.target.value)}
                 className="w-full p-2.5 bg-gray-50 border border-gray-300 rounded-xl outline-hidden"
-              />
+              >
+                {studentUsers.map((student) => (
+                  <option key={student.id} value={student.full_name}>
+                    {student.full_name}
+                  </option>
+                ))}
+              </select>
             </div>
             <div>
               <label className="block text-gray-700 font-bold mb-1">Assessment Name</label>

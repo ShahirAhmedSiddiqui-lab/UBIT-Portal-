@@ -3,7 +3,6 @@
 import React, { useState } from 'react';
 import { useAuth } from '@/lib/auth-context';
 import { ShieldCheck, Bell, Calendar, PlusCircle, CheckCircle2, Pin } from 'lucide-react';
-import { MOCK_COURSES } from '@/lib/mock-data';
 
 export default function CRManagePage() {
   const { addAnnouncement, updateScheduleItem, schedule } = useAuth();
